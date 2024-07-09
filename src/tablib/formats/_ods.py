@@ -22,7 +22,12 @@ date_style.addElement(number.Text(text="-"))
 date_style.addElement(number.Month(style="long"))
 date_style.addElement(number.Text(text="-"))
 date_style.addElement(number.Day(style="long"))
-ds = style.Style(name="ds1", datastylename="date-style1", parentstylename="Default", family="table-cell")
+ds = style.Style(
+    name="ds1",
+    datastylename="date-style1",
+    parentstylename="Default",
+    family="table-cell",
+)
 
 
 class ODSFormat:
