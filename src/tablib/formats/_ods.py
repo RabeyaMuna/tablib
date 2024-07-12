@@ -144,7 +144,11 @@ class ODSFormat:
                 return convert_date(date_value)
         if value_type == 'time':
             time_value = cell.getAttribute('timevalue')
-            return dt.datetime.strptime(time_value, "%H:%M:%S").time()
+            try:
+                return dt.datetime.strptime(time_value, "PT%HH%MM%SS").time()
+            except ValueError:
+                # backwards compatibility for times exported with older tablib versions
+                return dt.datetime.strptime(time_value, "%H:%M:%S").time()
         if value_type == 'boolean':
             bool_value = cell.getAttribute('booleanvalue')
             return bool_value == 'true'
@@ -210,7 +214,7 @@ class ODSFormat:
                     cell = table.TableCell(valuetype="float", value=col)
                 elif isinstance(col, dt.datetime):
                     cell = table.TableCell(
-                        valuetype="date", value=col.strftime('%Y-%m-%dT%H:%M:%S'), stylename=dts
+                        valuetype="date", datevalue=col.strftime('%Y-%m-%dT%H:%M:%S'), stylename=dts
                     )
                     cell.addElement(text.P(text=col.strftime('%Y-%m-%d %H:%M:%S')))
                 elif isinstance(col, dt.date):
@@ -218,9 +222,8 @@ class ODSFormat:
                     cell = table.TableCell(valuetype="date", datevalue=date_value, stylename=ds)
                     cell.addElement(text.P(text=date_value))
                 elif isinstance(col, dt.time):
-                    time_value = col.strftime('%H:%M:%S')
-                    cell = table.TableCell(valuetype="time", timevalue=time_value, stylename=ts)
-                    cell.addElement(text.P(text=time_value))
+                    cell = table.TableCell(valuetype="time", timevalue=col.strftime('PT%HH%MM%SS'))
+                    cell.addElement(text.P(text=col.strftime('%H:%M:%S')))
                 elif col is None:
                     cell = table.TableCell(valuetype="void")
                 else:
